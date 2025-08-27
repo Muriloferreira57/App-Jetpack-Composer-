@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "648602850298",
+    "project_id": "jetpackfire-8ead2",
+    "storage_bucket": "jetpackfire-8ead2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:648602850298:android:7777275f8b13c4530f8a43",
+        "android_client_info": {
+          "package_name": "com.example.jetpackfirebase"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDLEZfYub7fXPoNEkbzxjC2XayuDOuO8B4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

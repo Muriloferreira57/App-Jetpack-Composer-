@@ -14,11 +14,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.compose.*
 import com.example.jetpackfirebase.ui.theme.JetpackFirebaseTheme
+
+// Firebase imports
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,6 +53,8 @@ fun CadastroScreen(onLoginClick: () -> Unit) {
     var nome by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var senha by remember { mutableStateOf("") }
+    val auth = FirebaseAuth.getInstance()
+    val db = FirebaseFirestore.getInstance()
 
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
@@ -93,7 +98,30 @@ fun CadastroScreen(onLoginClick: () -> Unit) {
                     if (nome.isBlank() || email.isBlank() || senha.isBlank()) {
                         Toast.makeText(context, "Preencha todos os campos!", Toast.LENGTH_SHORT).show()
                     } else {
-                        Toast.makeText(context, "Conta cadastrada com sucesso!", Toast.LENGTH_SHORT).show()
+                        // Criar usuário no Firebase Auth
+                        auth.createUserWithEmailAndPassword(email, senha)
+                            .addOnCompleteListener { task ->
+                                if (task.isSuccessful) {
+                                    // Salvar nome e email no Firestore
+                                    val userId = auth.currentUser?.uid
+                                    val usuario = hashMapOf(
+                                        "nome" to nome,
+                                        "email" to email
+                                    )
+                                    userId?.let {
+                                        db.collection("usuarios").document(it)
+                                            .set(usuario)
+                                            .addOnSuccessListener {
+                                                Toast.makeText(context, "Cadastro realizado com sucesso!", Toast.LENGTH_SHORT).show()
+                                            }
+                                            .addOnFailureListener { e ->
+                                                Toast.makeText(context, "Erro ao salvar dados: ${e.message}", Toast.LENGTH_SHORT).show()
+                                            }
+                                    }
+                                } else {
+                                    Toast.makeText(context, "Erro no cadastro: ${task.exception?.message}", Toast.LENGTH_SHORT).show()
+                                }
+                            }
                     }
                 },
                 modifier = Modifier.fillMaxWidth()
@@ -118,6 +146,7 @@ fun LoginScreen(onCadastroClick: () -> Unit) {
     val context = LocalContext.current
     var email by remember { mutableStateOf("") }
     var senha by remember { mutableStateOf("") }
+    val auth = FirebaseAuth.getInstance()
 
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
@@ -154,7 +183,15 @@ fun LoginScreen(onCadastroClick: () -> Unit) {
                     if (email.isBlank() || senha.isBlank()) {
                         Toast.makeText(context, "Preencha todos os campos!", Toast.LENGTH_SHORT).show()
                     } else {
-                        Toast.makeText(context, "Login feito com sucesso!", Toast.LENGTH_SHORT).show()
+                        auth.signInWithEmailAndPassword(email, senha)
+                            .addOnCompleteListener { task ->
+                                if (task.isSuccessful) {
+                                    Toast.makeText(context, "Login feito com sucesso!", Toast.LENGTH_SHORT).show()
+                                    // Aqui você pode navegar para outra tela após login, se quiser
+                                } else {
+                                    Toast.makeText(context, "Erro no login: ${task.exception?.message}", Toast.LENGTH_SHORT).show()
+                                }
+                            }
                     }
                 },
                 modifier = Modifier.fillMaxWidth()
